@@ -240,7 +240,7 @@ services:
 
   free5gc-nef:
     container_name: nef
-    image: free5gc/nef:v4.1.0
+    image: adrianorighi/nef:latest
     command: ./nef -c ./config/nefcfg.yaml
     expose:
       - "8000"
@@ -315,6 +315,23 @@ services:
           - n3ue.free5gc.org
     depends_on:
       - free5gc-n3iwf
+  ue:
+    container_name: ue
+    image: free5gc/ueransim:latest
+    command: ./nr-ue -c ./config/uecfg.yaml
+    volumes:
+      - ./config/uecfg.yaml:/ueransim/config/uecfg.yaml
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - "/dev/net/tun"
+    networks:
+      privnet:
+        ipv4_address: 10.100.200.250
+        aliases:
+          - n3ue.free5gc.org
+    depends_on:
+      - ueransim
 
 networks:
   privnet:
